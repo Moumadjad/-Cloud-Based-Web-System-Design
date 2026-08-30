@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int            @id @default(autoincrement())
+  name         String
+  email        String         @unique
+  passwordHash String
+  bio          String?
+  createdAt    DateTime       @default(now())
+
+  tutorProfiles     TutorProfile[]
+  sessionsAsStudent SessionRequest[] @relation("StudentSessions")
+  sessionsAsTutor   SessionRequest[] @relation("TutorSessions")
+}
+
+model Subject {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  tutorProfiles TutorProfile[]
+  sessions      SessionRequest[]
+}
+
+model TutorProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  subjectId   Int
+  description String
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, subjectId])
+}
+
+enum SessionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+model SessionRequest {
+  id            Int           @id @default(autoincrement())
+  studentId     Int
+  tutorId       Int
+  subjectId     Int
+  proposedTime  DateTime
+  message       String?
+  status        SessionStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+
+  student User    @relation("StudentSessions", fields: [studentId], references: [id], onDelete: Cascade)
+  tutor   User    @relation("TutorSessions", fields: [tutorId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  review Review?
+}
+
+model Review {
+  id               Int      @id @default(autoincrement())
+  sessionRequestId Int      @unique
+  rating           Int
+  comment          String?
+  createdAt        DateTime @default(now())
+
+  session SessionRequest @relation(fields: [sessionRequestId], references: [id], onDelete: Cascade)
+}
