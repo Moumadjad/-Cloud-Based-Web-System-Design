@@ -1,4 +1,4 @@
-# StudyBridge: A Cloud-Native Peer Tutoring Platform for Under-Resourced Students
+# StudyBridge: A Cloud-Based Peer Tutoring Website for Students Who Need Free Help
 
 **Author:** Moumadjad
 **Course:** Cloud-Based Web System Design — Checkpoint Project
@@ -8,107 +8,107 @@
 
 ## 1. Introduction
 
-Academic support outside the classroom is one of the strongest predictors of
-student achievement, yet it is distributed extremely unevenly. Families with
-disposable income can pay $30–$100 an hour for private tutoring; families
-without it cannot, even though their children are just as likely to be
-struggling with a specific topic — a chapter of algebra, a unit of organic
-chemistry, an essay structure — rather than with school in general. The
-result is a well-documented "opportunity gap" in which the same learning
-obstacle produces very different outcomes depending on a family's ability to
-pay for outside help.
+Getting help with schoolwork outside of class is one of the biggest reasons
+some students do better than others. But this help is not shared fairly. It
+depends on money, not on need.
 
-This project designs, builds, and deploys **StudyBridge**, a cloud-based web
-application that removes the price barrier from one-on-one academic support
-by matching students directly with *peer tutors* — other students, in the
-same school or community, who have already mastered the subject in question
-and are willing to teach it for free or for a nominal, informally-arranged
-exchange. StudyBridge does not try to replace professional tutoring; it
-targets the much larger set of everyday situations where a student simply
-needs a knowledgeable peer to explain a concept, and where no such
-marketplace currently exists in an organized, trustworthy form.
+Families with more money can pay $30 to $100 an hour for a private tutor.
+Families without that money cannot pay for this, even if their child is
+struggling with just one small topic — one chapter of algebra, one unit of
+chemistry, one type of essay — and not with school in general. Because of
+this, two students with the exact same problem can end up with very
+different results, just because one family can pay and the other cannot.
 
-The remainder of this report presents the research basis for the problem,
-the system's architecture, the technology decisions behind it, the
-implementation itself, the testing performed, and the deployment to Render,
-a public cloud platform. It closes with a discussion of scalability, security,
-and directions for future work.
+This project designs, builds, and deploys **StudyBridge**. StudyBridge is a
+cloud-based website that removes the cost problem from one-on-one school
+help. It does this by connecting students who need help with **peer
+tutors** — other students, from the same school or community, who already
+understand the subject and are willing to teach it for free. StudyBridge is
+not trying to replace paid, professional tutoring. It solves a much more
+common problem: a student just needs a helpful classmate to explain
+something, and right now there is no simple, trustworthy way to find one.
 
-## 2. Problem Statement and Research Justification
+The rest of this report explains: the research behind the problem, the
+system's design, the technology choices, how it was built, how it was
+tested, and how it was deployed to Render, a public cloud platform. At the
+end, it talks about growing the system bigger, keeping it safe, and future
+plans.
 
-### 2.1 The access gap in academic support
+## 2. The Problem, and the Research Behind It
 
-Multiple strands of education research converge on the same finding: informal,
-low-cost tutoring interventions produce measurable gains, but access to any
-form of tutoring — formal or informal — correlates strongly with household
-income. The UK's Education Endowment Foundation and numerous U.S. studies on
-"high-dosage tutoring" report effect sizes on learning outcomes that rival or
-exceed many other classroom interventions, yet these programs are expensive
-to run at scale because they typically use paid, trained tutors. Meanwhile,
-peer tutoring — students teaching students — has a separate and equally
-strong evidence base: peer tutors reinforce their own understanding by
-teaching (the "protégé effect"), and peer learners often report being more
-comfortable asking "basic" questions to someone their own age than to an
-adult instructor.
+### 2.1 Not everyone can get help
 
-The gap StudyBridge addresses is not a lack of willing peer tutors — most
-schools and communities already have capable students in every subject — but
-a lack of *infrastructure* to discover them, schedule sessions, and build
-trust through a visible track record. Today this coordination happens
-informally through group chats, physical bulletin boards, or word of mouth,
-which does not scale beyond a single classroom and gives a struggling student
-no way to evaluate a prospective tutor before committing time.
+Many education studies agree on the same point: cheap, informal tutoring
+really helps students learn. But getting *any* kind of tutoring — paid or
+free — depends heavily on how much money a family has. Research groups like
+the UK's Education Endowment Foundation, and many U.S. studies on
+"high-dosage tutoring," show that tutoring can help students as much as, or
+more than, many other school programs. But these programs cost a lot of
+money to run at a large scale, because they usually pay trained adult
+tutors.
 
-### 2.2 Why a software platform, and why now
+At the same time, peer tutoring — students teaching other students — also
+has strong research behind it. Teaching a topic helps the tutor understand
+it even better (this is sometimes called the "protégé effect"). And
+students often feel more comfortable asking a "silly" question to someone
+their own age, instead of an adult teacher.
 
-Three trends make a lightweight, cloud-hosted marketplace a practical
-solution in a way it might not have been a decade ago:
+So the real gap StudyBridge is trying to fix is not a shortage of good peer
+tutors. Most schools and communities already have students who are strong
+in every subject. The real gap is that there is no simple system to *find*
+these students, *book time* with them, and *build trust* by seeing their
+track record. Right now, this kind of help is arranged through group chats,
+notice boards, or word of mouth. This does not work well outside of one
+small classroom, and it gives a struggling student no way to know if a
+tutor is any good before spending time with them.
 
-1. **Ubiquitous browser access.** Nearly all students in secondary and
-   tertiary education already have daily access to a laptop or smartphone
-   browser, so a web application requires no new hardware and no app-store
-   distribution friction.
-2. **Mature, low-cost cloud infrastructure.** Platforms such as Render, AWS,
-   and Vercel now offer managed databases, TLS termination, and zero-downtime
-   deploys at a price point (including free tiers) that puts a production-
-   grade deployment within reach of a single developer or a small school
-   club, rather than requiring dedicated IT staff.
-3. **Reputation systems as a trust substitute.** The core innovation that
-   makes peer marketplaces (Uber, Airbnb, and, in education, platforms like
-   Preply) viable is a lightweight rating system that lets strangers extend
-   provisional trust to each other. The same pattern — book a session, then
-   rate it — transfers directly to peer tutoring and is the central UX
-   mechanism in StudyBridge.
+### 2.2 Why build a website, and why now
 
-### 2.3 Design goals derived from the research
+Three things make a simple, cloud-hosted website a good solution today, in
+a way that may not have been true ten years ago:
 
-Based on the above, the system was designed around four explicit goals:
+1. **Everyone already has a browser.** Almost all students in school today
+   already use a laptop or phone every day. A website needs no new device
+   and no app store.
+2. **Cloud hosting is cheap and reliable.** Services like Render, AWS, and
+   Vercel now offer databases, secure connections, and easy updates for a
+   very low price — sometimes free — so even one student developer can
+   build something that used to need a whole IT team.
+3. **Star ratings build trust between strangers.** The main trick that makes
+   apps like Uber and Airbnb work is a simple rating system: book something,
+   then rate it afterward. This same idea — book a session, then rate it —
+   works just as well for peer tutoring, and it is the main trust system
+   inside StudyBridge.
 
-- **Zero cost to the end user.** No payment processing, no subscription tier.
-  This removes an entire category of complexity (PCI compliance, payment
-  gateways) while keeping the product usable by the population it targets.
-- **Low friction matching.** A student should be able to go from "I need help
-  with Biology" to a booked session in under a minute, without a lengthy
-  onboarding flow.
-- **Visible accountability.** Every completed session can be rated, and every
-  tutor's public profile shows their aggregate rating, so trust accumulates
-  over time instead of depending on a one-time verification step.
-- **Small operational footprint.** The system should run comfortably on the
-  free or lowest paid tier of a mainstream cloud provider, since the target
-  users (schools, community groups, student organizations) typically have no
-  hosting budget.
+### 2.3 What this research means for the design
 
-## 3. System Architecture
+Based on all of this, four clear goals guided the design:
 
-StudyBridge follows a conventional three-tier architecture, chosen
-deliberately for its simplicity, its wide tooling support, and its clean fit
-with Render's deployment model (a static frontend, a stateless API service,
-and a managed database, each scaled and billed independently).
+- **Free for everyone.** No payments, no subscriptions. This removes a whole
+  category of hard problems (payment security rules, payment companies) and
+  keeps the app usable for the families it is meant to help.
+- **Fast and simple booking.** A student should go from "I need help in
+  Biology" to a booked session in under a minute, with no long sign-up
+  process.
+- **Clear trust and accountability.** Every finished session can be rated,
+  and every tutor's public profile shows their average rating. Trust builds
+  up slowly and visibly, instead of depending on one single check at sign-up.
+- **Cheap and simple to run.** The system should run well on the free or
+  cheapest plan of a normal cloud provider, since the people who need it
+  most — schools, community groups, student clubs — usually have no money
+  for hosting.
+
+## 3. System Architecture (How the Pieces Fit Together)
+
+StudyBridge uses a normal "three-layer" design. This was chosen on purpose,
+because it is simple, well-supported by tools, and fits perfectly with how
+Render works: one static website, one API service, and one database, each
+one scaled and paid for on its own.
 
 ```
                     ┌──────────────────────────┐
                     │        Browser            │
-                    │  React SPA (Vite build)   │
+                    │  React website (built by Vite) │
                     └────────────┬───────────────┘
                                  │  HTTPS / JSON (fetch)
                                  ▼
@@ -131,220 +131,222 @@ and a managed database, each scaled and billed independently).
                     └──────────────────────────┘
 ```
 
-**Frontend tier.** A single-page application built with React and Vite,
-served as pre-built static assets. It holds no secrets and performs no
-database access directly; it only calls the backend's JSON REST API and
-renders the result. Client-side routing (React Router) provides the
-Landing, Login/Register, Find-a-Tutor, Become-a-Tutor, and Dashboard views
-without full-page reloads.
+**The website layer (frontend).** This is a single-page website built with
+React and Vite, saved as ready-made files. It has no secret keys, and it
+never talks to the database directly. It only calls the backend's API and
+shows the result on screen. Because it uses React Router, moving between
+pages — Landing, Login/Register, Find-a-Tutor, Become-a-Tutor, Dashboard —
+never needs a full page reload.
 
-**Backend tier.** A stateless Node.js/Express API that owns all business
-rules: authentication, session-status transitions, and review eligibility.
-Statelessness (no server-side session storage; identity is carried entirely
-in a signed JWT on each request) means the API service can be horizontally
-scaled to multiple instances behind Render's load balancer without any
-sticky-session configuration.
+**The server layer (backend).** This is a Node.js/Express API. It holds all
+the important rules: checking who is logged in, controlling how a session
+can change status, and deciding who is allowed to leave a review. The
+server does not save any "logged-in" state itself — instead, every request
+carries a signed token (a JWT) that proves who the user is. This means more
+copies of the server can run at the same time behind Render's load
+balancer, with no extra setup needed.
 
-**Data tier.** A managed PostgreSQL instance, accessed exclusively through
-Prisma ORM from the backend. Postgres was chosen over a document store
-because the domain is inherently relational — sessions reference exactly one
-student, one tutor, one subject, and optionally one review, and those
-foreign-key relationships are best enforced by the database itself rather
-than by application code.
+**The data layer (database).** This is a managed PostgreSQL database, only
+reached through Prisma from the backend. PostgreSQL was chosen instead of a
+"schema-less" database because the data here is naturally connected: a
+session always has exactly one student, one tutor, one subject, and maybe
+one review. These connections are much safer when the database enforces
+them itself, instead of trusting the application code to always get it
+right.
 
-**Cross-cutting concerns.** CORS is restricted to the deployed frontend's
-origin; all mutating endpoints require a valid bearer JWT except registration
-and login; and every request body is validated against a Zod schema before
-it reaches business logic, rejecting malformed input at the boundary rather
-than deep inside a route handler.
+**Rules that apply everywhere.** Cross-site requests (CORS) are only
+allowed from the deployed website's own address. Every action that changes
+data needs a valid login token, except registering and logging in. And
+every piece of data sent by a user is checked against strict rules (using
+Zod) before it can reach the database, so bad or broken input is stopped
+early.
 
-## 4. Technology Choices and Justification
+## 4. Technology Choices, and Why
 
 | Layer | Choice | Why |
 |---|---|---|
-| Frontend framework | React 18 + Vite | Fast dev server and build times, huge ecosystem, and a component model that maps naturally onto the app's distinct views (tutor cards, session cards, forms). Vite was chosen over Create React App because CRA is deprecated and Vite's esbuild-based dev server starts in milliseconds. |
-| Routing | React Router v6 | De facto standard for client-side routing in React; supports the protected-route pattern used to gate the dashboard and "become a tutor" pages behind authentication. |
-| Backend framework | Express | Minimal, unopinionated, and more than sufficient for a REST API of this size; its middleware model made adding CORS, JSON parsing, and a custom auth guard straightforward. |
-| Database | PostgreSQL | Strong relational guarantees (foreign keys, unique constraints, enums) fit a booking/marketplace domain much better than a schemaless store, and Render offers it as a first-class managed service. |
-| ORM | Prisma | Type-safe query building, a declarative schema file that doubles as documentation, and a built-in migration tool (`prisma migrate`) that generates reviewable SQL migrations rather than requiring hand-written DDL. |
-| Auth | JSON Web Tokens (JWT) + bcrypt | Stateless auth keeps the API horizontally scalable with zero shared session store. Passwords are hashed with bcrypt (cost factor 10) and never stored or logged in plaintext. |
-| Validation | Zod | Schema-based request validation with clear, safe error messages, applied consistently across every route that accepts a body. |
-| Deployment target | Render | Supports all three required pieces (static site, web service, managed Postgres) from a single declarative `render.yaml` Blueprint, has a genuine free tier suitable for a student project, and provisions TLS certificates automatically. |
+| Frontend | React 18 + Vite | Starts fast and builds fast. Its component style fits naturally with things like tutor cards, session cards, and forms. Vite was picked over Create React App because CRA is no longer maintained, and Vite starts up almost instantly. |
+| Routing | React Router v6 | The standard tool for moving between pages in React. It also powers the "protected route" system that locks the dashboard and "become a tutor" pages behind login. |
+| Backend | Express | Small, simple, and more than enough for an API this size. Its plug-in style made it easy to add CORS, JSON reading, and a login-check step. |
+| Database | PostgreSQL | Strong rules for connected data (foreign keys, unique values, fixed status lists) fit a booking system much better than a "store anything" database. Render also offers it as a fully managed service. |
+| ORM (database tool) | Prisma | Lets the code talk to the database safely, with a clear schema file that also works as documentation, and a built-in tool (`prisma migrate`) that writes clean, readable database changes automatically. |
+| Login system | JWT + bcrypt | Because the server saves no login state, it can be copied and run many times with no shared "memory" needed. Passwords are hashed with bcrypt (a strong, slow hashing method) and never stored as plain text. |
+| Data checking | Zod | Checks every piece of data sent by a user, with clear error messages, on every route that accepts data. |
+| Hosting | Render | Supports all three needed pieces (website, server, database) from one simple settings file, has a real free plan good for a student project, and sets up secure HTTPS automatically. |
 
-An alternative considered was a MongoDB/Mongoose stack, which was rejected
-because the domain's core entities (`SessionRequest`, `Review`, `TutorProfile`)
-are linked by strict one-to-one and one-to-many relationships with
-uniqueness constraints (e.g., one tutor profile per user per subject; at most
-one review per session) that a relational schema enforces natively and a
-document database would otherwise have to re-implement in application code.
+One other option considered was MongoDB, a "document" database. This was
+not chosen, because the app's main data — `SessionRequest`, `Review`,
+`TutorProfile` — has strict connection rules (one tutor profile per subject
+per user; only one review allowed per session) that a relational database
+like Postgres enforces automatically. A document database would need extra
+custom code to enforce the exact same rules.
 
 ## 5. Database Design
 
-The schema (defined in `backend/prisma/schema.prisma`) has five models:
+The schema (the file `backend/prisma/schema.prisma`) has five main models:
 
-- **User** — id, name, email (unique), password hash, optional bio.
-- **Subject** — a fixed, seeded list of academic subjects (Mathematics,
-  Physics, Chemistry, Biology, English, Computer Science, History,
-  Economics).
-- **TutorProfile** — links a `User` to a `Subject` they can teach, with a
-  short free-text description of their experience. A composite unique
-  constraint on `(userId, subjectId)` prevents duplicate profiles for the
-  same subject and lets a profile be safely "upserted."
-- **SessionRequest** — the central booking entity: a student, a tutor, a
-  subject, a proposed time, an optional message, and a `status` enum
-  (`PENDING → ACCEPTED/DECLINED/CANCELLED`, `ACCEPTED → COMPLETED/CANCELLED`).
-  The status machine is enforced in the API layer via an explicit transition
-  table, so an already-declined session can never be "accepted" after the
-  fact.
-- **Review** — a one-to-one extension of a completed `SessionRequest`
-  (enforced with a unique foreign key), holding a 1–5 star rating and an
-  optional comment. Restricting one review per session, creatable only by
-  the student and only after `COMPLETED` status, keeps the reputation system
-  resistant to trivial gaming.
+- **User** — id, name, email (must be unique), a hashed password, and an
+  optional short bio.
+- **Subject** — a fixed, ready-made list: Mathematics, Physics, Chemistry,
+  Biology, English, Computer Science, History, and Economics.
+- **TutorProfile** — connects a `User` to a `Subject` they can teach, with a
+  short description of their experience. A rule says one user can only have
+  one tutor profile per subject, so it can be safely created or updated
+  without making duplicates.
+- **SessionRequest** — the main booking record: a student, a tutor, a
+  subject, a proposed time, an optional message, and a status
+  (`PENDING → ACCEPTED/DECLINED/CANCELLED`, then `ACCEPTED → COMPLETED/CANCELLED`).
+  This status flow is enforced by the backend with a strict list of allowed
+  changes, so a session that was already declined can never later be
+  accepted by mistake.
+- **Review** — connects to exactly one finished `SessionRequest`, with a
+  1-to-5 star rating and an optional comment. Only the student can create
+  it, and only after the session is `COMPLETED`. This keeps the review
+  system fair and hard to cheat.
 
-Aggregate tutor ratings are computed on read (averaged across a tutor's
-reviews at query time) rather than stored as a denormalized column, which
-keeps the write path simple and avoids a class of bugs where a cached
-average silently drifts from the underlying review rows — an acceptable
-trade-off at the scale this system targets.
+A tutor's average rating is calculated live, each time it is needed, by
+looking at all their reviews — it is not saved as a stored number that
+could go out of date. This keeps the code that saves new data simple, and
+avoids a common bug where a saved average slowly becomes wrong compared to
+the real reviews. This is a reasonable trade-off at the size this system is
+built for.
 
-## 6. Implementation
+## 6. Building the Application
 
-The implementation is organized as two independently deployable packages in
-one repository:
+The project is split into two separate parts, kept in one repository, each
+one able to be deployed on its own:
 
-- `backend/` — the Express API, with routes split by resource
-  (`auth.js`, `subjects.js`, `tutors.js`, `sessions.js`, `stats.js`), a single
-  Prisma client instance shared across requests, JWT middleware
-  (`middleware/auth.js`) that attaches `req.userId`, and a seed script that
-  populates the subject list on first deploy.
-- `frontend/` — the React SPA, with a small `api.js` module centralizing all
-  `fetch` calls and error handling, an `AuthContext` that persists the JWT in
-  `localStorage` and re-hydrates the current user on page load, and one page
-  component per view (Landing, Login, Register, FindTutors, BecomeTutor,
-  Dashboard).
+- `backend/` — the Express API. It is organized by feature: `auth.js`,
+  `subjects.js`, `tutors.js`, `sessions.js`, `stats.js`. It uses one shared
+  Prisma database connection, a login-check tool (`middleware/auth.js`) that
+  reads the token and figures out who is asking, and a small script that
+  fills the subject list the first time the app is deployed.
+- `frontend/` — the React website. It has one small file, `api.js`, that
+  handles every network call and error in one place, an `AuthContext` that
+  saves the login token in the browser and remembers the logged-in user
+  when the page is refreshed, and one page component for each screen
+  (Landing, Login, Register, FindTutors, BecomeTutor, Dashboard).
 
-Business rules that matter most for correctness were pushed into the
-backend rather than trusted to the client: a user cannot book a session with
-themselves, cannot accept/decline someone else's session as a non-tutor
-participant, cannot transition a session out of a terminal status, and
-cannot leave more than one review per session. Because the frontend and
-backend are separate deployables communicating only over HTTPS/JSON, these
-rules apply equally regardless of which client calls the API, which matters
-for a v1 web app that may later be joined by a mobile client.
+The most important rules were placed in the backend, not just trusted to
+the website's own code: a user cannot book a session with themselves,
+cannot accept or decline someone else's session unless they are the tutor
+on it, cannot move a finished session backward into an earlier status, and
+cannot leave more than one review per session. Because the website and the
+server only ever talk over normal HTTPS/JSON requests, these rules apply no
+matter what app calls the API — which will matter later if a mobile app is
+ever added.
 
-## 7. Security Considerations
+## 7. Keeping It Safe (Security)
 
-Security was addressed at each layer:
+Safety was considered at every layer of the app:
 
-- **Password storage.** Passwords are hashed with bcrypt before being
-  persisted; the raw password never touches the database or application
-  logs.
-- **Authentication.** JWTs are signed with a server-side secret
-  (`JWT_SECRET`), generated automatically by Render at deploy time and never
-  committed to source control; tokens expire after 7 days.
-- **Authorization.** Every route that mutates data checks that the
-  authenticated user is actually a participant in the resource being
-  modified (e.g., only the tutor on a session can accept or decline it; only
-  the student can leave a review), preventing horizontal privilege
-  escalation between accounts.
-- **Input validation.** All request bodies are parsed through Zod schemas
-  with explicit length and type bounds before reaching a Prisma call,
-  mitigating malformed-input and basic injection-style attacks; because
-  Prisma parameterizes all queries, SQL injection is not reachable through
-  normal API usage.
-- **Transport security.** Render terminates TLS for both the static site and
-  the web service, so all traffic between the browser, the frontend, and the
-  backend is encrypted in production.
-- **CORS.** The API restricts cross-origin requests to the deployed
-  frontend's origin via the `CORS_ORIGIN` environment variable, rather than
-  allowing all origins.
-- **Secrets management.** `.env` files are excluded from version control via
-  `.gitignore`; in production, all secrets are injected as Render
-  environment variables rather than committed to the repository.
+- **Passwords.** Every password is hashed with bcrypt before being saved.
+  The real password is never stored anywhere, and never appears in any logs.
+- **Login tokens.** Each JWT is signed with a secret key that only the
+  server knows. Render creates this secret automatically and it is never
+  saved in the code repository. Tokens stop working after 7 days.
+- **Permission checks.** Every action that changes data checks that the
+  logged-in user is actually allowed to do it — for example, only the tutor
+  on a session can accept or decline it, and only the student can leave a
+  review. This stops one user from changing another user's data.
+- **Data checking.** Every request is checked with Zod, with strict rules on
+  length and type, before it ever reaches the database. Because Prisma
+  always builds safe database queries, normal use of the API cannot cause
+  SQL injection attacks.
+- **Secure connections.** Render provides HTTPS for both the website and the
+  server, so all traffic in the live app is encrypted.
+- **CORS rules.** The API only accepts requests from the deployed website's
+  own address, set through the `CORS_ORIGIN` setting — not from just any
+  website.
+- **Secret files.** `.env` files, which hold passwords and keys, are never
+  saved to GitHub (this is set up in `.gitignore`). In the live version, all
+  secrets are added through Render's own settings instead.
 
-## 8. Testing and Quality Assurance
+## 8. Testing
 
-Before deployment, the system was verified with an end-to-end smoke test
-against a real, ephemeral PostgreSQL instance (run locally in Docker) rather
-than mocks, to validate the actual SQL generated by Prisma migrations and
-the actual constraint behavior of Postgres:
+Before deploying, the whole system was tested against a real PostgreSQL
+database — run locally with Docker — instead of a fake, pretend database.
+This was done on purpose, to check the real database rules and the real SQL
+that Prisma creates:
 
-1. Two accounts were registered (a tutor and a student).
-2. The tutor created a tutor profile for a seeded subject.
-3. The student successfully booked a session; a request from the student to
-   accept their own session correctly returned `403 Forbidden`, confirming
-   the authorization guard.
-4. The tutor accepted, then marked the session `COMPLETED`.
-5. The student submitted a review; the tutor's public listing immediately
-   reflected the updated average rating and review count.
-6. Public aggregate statistics (`/api/stats`) correctly reported the new
-   user, tutor-profile, and completed-session counts.
+1. Two accounts were created: one tutor, one student.
+2. The tutor added a tutor profile for one of the ready-made subjects.
+3. The student successfully booked a session. When the student then tried to
+   accept their own session (a job that should belong only to the tutor),
+   the API correctly returned an error (`403 Forbidden`), proving the
+   permission check works.
+4. The tutor accepted the request, then marked the session `COMPLETED`.
+5. The student left a review. The tutor's public profile immediately showed
+   the new star rating and review count.
+6. The public statistics page (`/api/stats`) correctly showed the new
+   numbers for users, tutor profiles, and completed sessions.
 
-In addition, every backend source file was syntax-checked with Node's
-built-in parser, and the frontend was built with `vite build` to catch
-compile-time errors before the deployment step, giving a fast, cheap first
-line of defense in addition to the behavioral smoke test above.
+On top of this, every backend file was checked with Node's built-in code
+checker, and the frontend was built using `vite build` to catch any errors
+before deploying. This gave a fast, cheap first check, in addition to the
+full test described above.
 
-## 9. Cloud Deployment
+## 9. Deploying to the Cloud
 
-The system is deployed to **Render** using a single `render.yaml` Blueprint
-committed to the repository, which provisions three resources in one
-operation:
+StudyBridge is deployed on **Render**, using one settings file called
+`render.yaml`, saved in the code repository. This one file sets up three
+things at once:
 
-- `studybridge-db` — a managed PostgreSQL 16 instance.
-- `studybridge-backend` — a Node web service whose build step runs
-  `npx prisma migrate deploy`, applying any pending schema migrations
-  automatically on every deploy, followed by `npm start`.
-- `studybridge-frontend` — a static site built with `npm run build` and
-  served from `frontend/dist`, with a catch-all rewrite rule so client-side
-  routes (e.g., `/dashboard`) resolve correctly on a hard refresh.
+- `studybridge-db` — a managed PostgreSQL 16 database.
+- `studybridge-backend` — a Node web service. Every time it builds, it runs
+  `npx prisma migrate deploy`, which automatically applies any new database
+  changes, and then starts the server with `npm start`.
+- `studybridge-frontend` — a static website, built with `npm run build` and
+  served from the `frontend/dist` folder. It has a rule that sends every
+  page request back to `index.html`, so refreshing a page like `/dashboard`
+  still works correctly.
 
-Render was chosen over AWS/GCP/Azure for this project specifically because
-it collapses "provision a database," "deploy a container/process," and
-"host static assets with TLS and a CDN" into one declarative file with no
-manual console clicking, which matches the scale and operational budget of a
-single-developer project while still using genuinely production-grade
-managed infrastructure underneath. The `DATABASE_URL` and `JWT_SECRET`
-environment variables are wired automatically between the database and the
-backend service, and both public-facing services receive TLS certificates
-and a `*.onrender.com` domain without additional configuration.
+Render was chosen over AWS, GCP, or Azure specifically because it can set
+up a database, a server, and a static website — all with HTTPS — from one
+simple file, with almost no manual clicking. This fits a small, one-person
+project, while still using real, production-grade cloud infrastructure
+underneath. The `DATABASE_URL` and `JWT_SECRET` settings are connected
+automatically between the database and the server, and both public parts of
+the app get a secure address (a `*.onrender.com` domain with HTTPS) with no
+extra setup.
 
-## 10. Scalability and Future Work
+## 10. Growing Bigger, and What Comes Next
 
-The stateless design of the backend means the immediate scaling path is
-horizontal: Render (like any container platform) can run multiple instances
-of `studybridge-backend` behind its load balancer with no code changes,
-since no request depends on in-memory state from a previous request. The
-database is the more likely bottleneck at scale, and the schema is already
-indexed on the foreign keys and unique constraints that the query patterns
-rely on (subject filtering, per-user session lookups).
+Because the backend saves no login state itself, it is easy to scale up:
+Render can run several copies of `studybridge-backend` behind its load
+balancer, with no code changes needed, because no request depends on
+information saved from an earlier request. The database is more likely to
+become a bottleneck as the app grows, but the schema already has indexes on
+the exact connections and unique values the app's queries rely on (like
+filtering tutors by subject, or looking up a user's sessions).
 
-Planned extensions, deliberately left out of this checkpoint to keep the
-initial scope shippable, include: email notifications when a session request
-changes status; a search/filter by availability window in addition to
-subject; an admin moderation view for reported users; and a lightweight
-recommendation of tutors based on a student's subject history. None of these
-require a change to the underlying architecture — they are additive routes
-and, at most, one or two new tables.
+Some features were left out of this first version, on purpose, to keep the
+project small enough to actually finish and ship:
+
+- Email alerts when a session's status changes.
+- Searching for tutors by free time, not just subject.
+- An admin page to review reports about bad users.
+- Simple tutor suggestions, based on a student's past subjects.
+
+None of these need a change to the overall design. They would only need new
+routes, and at most one or two new database tables.
 
 ## 11. Conclusion
 
-StudyBridge demonstrates that a focused, well-scoped web application — not a
-large engineering team — can address a genuine equity gap in access to
-academic support. By combining a conventional, well-understood three-tier
-architecture with a managed cloud platform, the system was designed,
-implemented, tested end-to-end against a real database, and deployed to a
-public URL within the scope of a single project checkpoint, while still
-enforcing the authentication, authorization, and data-integrity rules a
-production booking system requires. The result is a small but complete
-example of translating a real-world research problem into a deployed,
-cloud-native piece of software.
+StudyBridge shows that a small, well-planned website — not a big team of
+developers — can help fix a real fairness problem in access to school help.
+By using a normal, well-understood three-layer design together with a
+managed cloud platform, the system was designed, built, fully tested
+against a real database, and deployed to a public web address, all within
+one project checkpoint. At the same time, it still follows the login,
+permission, and data-safety rules that a real production booking system
+needs. The result is a small but complete example of turning a real-world
+research problem into working, cloud-based software.
 
 ## References
 
 - Education Endowment Foundation. *Teaching Assistant Interventions and
-  One-to-One Tuition*. EEF Toolkit.
+  One-to-One Tuition.* EEF Toolkit.
 - Fuchs, D., & Fuchs, L. S. (1998). *Peer-Assisted Learning Strategies:
   Making Classrooms More Responsive to Diversity.* American Educational
   Research Journal.
